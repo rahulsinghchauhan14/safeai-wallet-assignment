@@ -1,1 +1,15 @@
-# Step 5 adds the Functions settings and the /api/* rewrite.
+[build]
+  base = "."
+  command = "npm --prefix backend ci --include=dev && npm --prefix frontend ci --include=dev && npm --prefix frontend run build && npm --prefix backend run db:migrate"
+  publish = "frontend/dist"
+
+[functions]
+  directory = "backend/netlify/functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["express", "typeorm", "pg", "mysql2"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true

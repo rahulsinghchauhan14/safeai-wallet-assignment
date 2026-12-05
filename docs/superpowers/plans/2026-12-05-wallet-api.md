@@ -44,6 +44,7 @@ Use one configured database per environment so instances agree on balances. Use 
 - [x] Select PostgreSQL or MySQL from the database URL. Keep TypeORM migration history per database and preserve exact integer paise under each driver.
 - [x] Use `DATABASE_URL` for a manually supplied URL and fall back to Netlify's `NETLIFY_DB_URL`. Run migrations during the Netlify build before publishing the site. Serialize PostgreSQL migration runs and keep the schema changes transactional.
 - [x] Publish `frontend/dist` and route `/api/*` to the shared Express app in a Netlify Function. Reuse the TypeORM pool within a function instance.
+- [x] Exempt the public `PORT` key from Netlify secret scanning and verify that scanning stays enabled.
 - [x] Verify generated PostgreSQL and MySQL DDL and package the function locally using Netlify's bundler.
 - [ ] Verify migrations and the authenticated wallet flow with an isolated PostgreSQL database, and test the public API rewrite.
 

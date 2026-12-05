@@ -10,6 +10,8 @@ The client displays balances, transaction amounts, and confirmations in paise. D
 
 Netlify builds the React client and applies pending TypeORM migrations before publishing. The API function reuses a database pool per instance. The app selects PostgreSQL or MySQL from `DATABASE_URL`, with `NETLIFY_DB_URL` as the fallback for the current Netlify database branch.
 
+The Netlify secret scanner excludes only the public `PORT` setting, which configures the standalone Express server.
+
 The backend placeholders for unimplemented helpers, transaction concurrency tests, and idempotency were removed. On Node.js 24, the backend type check, ten backend tests, and two frontend tests passed after cleanup. Two live database tests were skipped. The frontend production build and local Netlify bundling passed after the folder split.
 
 The local `main` branch contains the submission. The `origin` remote points to the GitHub repository. [safeai-wallet-assignment on GitHub](https://github.com/rahulsinghchauhan14/safeai-wallet-assignment)

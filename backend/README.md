@@ -62,6 +62,8 @@ Set these secrets under **Project configuration → Environment variables**.
 
 Set a manually supplied URL only in the deploy context for that database. With Netlify Database, leaving `DATABASE_URL` empty lets the app use the platform's `NETLIFY_DB_URL` for the current branch. After deployment, check `/api/health`. [Netlify database drivers](https://docs.netlify.com/build/data-and-storage/netlify-database/tooling/) · [Environment variable scopes](https://docs.netlify.com/build/environment-variables/overview/)
 
+`PORT` configures the standalone Express server. The Netlify build exempts that public variable from Secrets Controller scanning. [Netlify secret scanning settings](https://docs.netlify.com/build/environment-variables/secrets-controller/#configure-secret-scanning)
+
 ## API
 
 | Method and path | JSON body | Success |

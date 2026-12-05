@@ -3,6 +3,10 @@
   command = "npm --prefix backend ci --include=dev && npm --prefix frontend ci --include=dev && npm --prefix frontend run build && npm --prefix backend run db:migrate"
   publish = "frontend/dist"
 
+[build.environment]
+  # PORT is a public setting for the standalone Express server.
+  SECRETS_SCAN_OMIT_KEYS = "PORT"
+
 [functions]
   directory = "backend/netlify/functions"
   node_bundler = "esbuild"

@@ -1,0 +1,6 @@
+---
+description: Read the shared project context and wallet development workflow.
+alwaysApply: true
+---
+
+Read `AGENTS.md` at the repository root. For wallet implementation and review, follow its link to `skills/wallet-api-development/SKILL.md`.

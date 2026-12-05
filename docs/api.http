@@ -1,0 +1,48 @@
+# Planned requests. Run them against the service after the routes are implemented.
+# Replace the account IDs below with values returned by the two create requests.
+@baseUrl = http://localhost:3000
+@sourceId = REPLACE_WITH_SOURCE_ID
+@destinationId = REPLACE_WITH_DESTINATION_ID
+
+### Health
+GET {{baseUrl}}/api/health
+
+### Create the source account
+POST {{baseUrl}}/api/accounts
+
+### Create the destination account
+POST {{baseUrl}}/api/accounts
+
+### Deposit 100 paise into the source account
+POST {{baseUrl}}/api/accounts/{{sourceId}}/deposits
+Content-Type: application/json
+
+{
+  "amountPaise": 100
+}
+
+### Transfer 30 paise to the destination account
+POST {{baseUrl}}/api/transfers
+Content-Type: application/json
+
+{
+  "fromAccountId": "{{sourceId}}",
+  "toAccountId": "{{destinationId}}",
+  "amountPaise": 30
+}
+
+### Read the source balance
+GET {{baseUrl}}/api/accounts/{{sourceId}}/balance
+
+### Read the destination balance
+GET {{baseUrl}}/api/accounts/{{destinationId}}/balance
+
+### Attempt an overdraft after the successful transfer
+POST {{baseUrl}}/api/transfers
+Content-Type: application/json
+
+{
+  "fromAccountId": "{{sourceId}}",
+  "toAccountId": "{{destinationId}}",
+  "amountPaise": 71
+}

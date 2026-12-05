@@ -12,7 +12,7 @@ Netlify builds the React client and applies pending TypeORM migrations before pu
 
 The backend placeholders for unimplemented helpers, transaction concurrency tests, and idempotency were removed. On Node.js 24, the backend type check, ten backend tests, and two frontend tests passed after cleanup. Two live database tests were skipped. The frontend production build and local Netlify bundling passed after the folder split.
 
-The local `main` branch is initialized. `git remote -v` confirmed that `origin` points to the public submission repository. [wallet-assignment on GitHub](https://github.com/rahulsinghchauhan14/wallet-assignment)
+The local `main` branch contains the submission. The `origin` remote points to the GitHub repository. [safeai-wallet-assignment on GitHub](https://github.com/rahulsinghchauhan14/safeai-wallet-assignment)
 
 Read the [implementation plan](docs/superpowers/plans/2026-12-05-wallet-api.md) for the API contract, file layout, build order, and acceptance checks. Use the [wallet development skill](skills/wallet-api-development/SKILL.md) for the workflow when implementing, changing, or reviewing the service.
 

@@ -7,16 +7,17 @@ import { createApp } from "../../src/app.js";
 import { AccountEntity } from "../../src/infrastructure/database/account.entity.js";
 import { TransactionEntity } from "../../src/infrastructure/database/transaction.entity.js";
 import { createDataSource } from "../../src/infrastructure/database/database.js";
+import { runDatabaseMigrations } from "../../src/infrastructure/database/run-migrations.js";
 import { UserService } from "../../src/modules/user/user.service.js";
 import { WalletService } from "../../src/modules/wallet/wallet.service.js";
 
 test("authenticated wallets and their transaction history", async t => {
   const url = process.env.TEST_DATABASE_URL;
-  if (!url) return t.skip("Set TEST_DATABASE_URL to an isolated MySQL database");
-  assert.notEqual(url, process.env.DATABASE_URL);
+  if (!url) return t.skip("Set TEST_DATABASE_URL to an isolated PostgreSQL or MySQL database");
+  assert.notEqual(url, process.env.DATABASE_URL || process.env.NETLIFY_DB_URL);
   const db = await createDataSource(url).initialize();
   t.after(() => db.destroy());
-  await db.runMigrations();
+  await runDatabaseMigrations(db);
   const app = createApp({ users: new UserService(db), wallet: new WalletService(db), jwtSecret: randomUUID() });
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -58,6 +59,22 @@ test("authenticated wallets and their transaction history", async t => {
       assert.equal((await request("/accounts/" + a.id + "/balance", undefined, a.token)).body.balancePaise, 70);
       assert.equal((await request("/accounts/" + b.id + "/balance", undefined, b.token)).body.balancePaise, 30);
       assert.equal(await ledger.countBy({ fromAccountId: a.id, toAccountId: b.id }), 1);
+    });
+    await t.test("transaction search only returns rows involving the signed-in account", async () => {
+      const senderHistory = "/accounts/" + a.id + "/transactions";
+      const recipientHistory = "/accounts/" + b.id + "/transactions";
+      const all = await request(senderHistory, undefined, a.token);
+      assert.equal(all.status, 200);
+      assert.equal(all.body.transactions.length, 2);
+      assert.equal(all.body.hasMore, false);
+      const sent = await request(senderHistory + "?q=sent", undefined, a.token);
+      assert.equal(sent.body.transactions[0].amountPaise, 30);
+      const byId = await request(recipientHistory + "?q=" + sent.body.transactions[0].id.slice(0, 8), undefined, b.token);
+      assert.deepEqual(byId.body.transactions, sent.body.transactions);
+      const deposits = await request(recipientHistory + "?q=deposit", undefined, b.token);
+      assert.deepEqual(deposits.body.transactions, []);
+      const secondPage = await request(senderHistory + "?page=2", undefined, a.token);
+      assert.deepEqual(secondPage.body.transactions, []);
     });
     await t.test("an overdraft leaves both balances and history intact", async () => {
       const refused = await request("/transfers", { ...transfer, amountPaise: 71 }, a.token);

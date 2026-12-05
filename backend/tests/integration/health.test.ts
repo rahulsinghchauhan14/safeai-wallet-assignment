@@ -32,6 +32,14 @@ test("health and sign-in routes are public and wallet routes require a valid JWT
     assert.equal((await fetch(balancePath)).status, 401);
     assert.equal((await postJson("/accounts/" + accountId + "/deposits", "{")).status, 401);
     const validToken = jwt.sign({}, secret, { subject: accountId, expiresIn: "1h" });
+    const historyPath = base + "/accounts/" + accountId + "/transactions";
+    assert.equal((await fetch(historyPath)).status, 401);
+    assert.equal((await fetch(historyPath + "?page=0", {
+      headers: { Authorization: "Bearer " + validToken },
+    })).status, 400);
+    assert.equal((await fetch(base + "/accounts/" + randomUUID() + "/transactions", {
+      headers: { Authorization: "Bearer " + validToken },
+    })).status, 403);
     assert.equal((await postJson("/transfers", "{", validToken)).status, 400);
     const invalidDeposit = await postJson("/accounts/" + accountId + "/deposits", '{"amountPaise":0}', validToken);
     assert.equal(invalidDeposit.status, 400);

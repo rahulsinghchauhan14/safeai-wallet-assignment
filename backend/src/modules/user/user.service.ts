@@ -18,7 +18,8 @@ export class UserService {
         id, username, email, passwordHash: salt + ":" + key.toString("hex"),
       });
     } catch (error) {
-      if ((error as { code?: string }).code === "ER_DUP_ENTRY") {
+      const code = (error as { code?: string }).code;
+      if (code === "ER_DUP_ENTRY" || code === "23505") {
         throw new HttpError(409, "account_exists", "Username or email already registered.");
       }
       throw error;

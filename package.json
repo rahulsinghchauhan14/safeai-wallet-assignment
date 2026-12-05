@@ -5,5 +5,25 @@
   "type": "module",
   "engines": {
     "node": "24.x"
+  },
+  "scripts": {
+    "db:migrate": "node --env-file-if-exists=.env --import tsx src/infrastructure/database/migrate.ts",
+    "test": "node --env-file-if-exists=.env --import tsx --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "start": "node --env-file-if-exists=.env --import tsx src/server.ts"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "3.26.1",
+    "typeorm": "1.1.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "24.19.4",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
   }
 }

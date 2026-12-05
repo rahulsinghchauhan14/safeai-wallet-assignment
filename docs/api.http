@@ -1,48 +1,41 @@
-# Planned requests. Run them against the service after the routes are implemented.
-# Replace the account IDs below with values returned by the two create requests.
-@baseUrl = http://localhost:3000
-@sourceId = REPLACE_WITH_SOURCE_ID
-@destinationId = REPLACE_WITH_DESTINATION_ID
+@baseUrl = http://localhost:3000/api
+@password = local-demo-passphrase
 
-### Health
-GET {{baseUrl}}/api/health
-
-### Create the source account
-POST {{baseUrl}}/api/accounts
-
-### Create the destination account
-POST {{baseUrl}}/api/accounts
-
-### Deposit 100 paise into the source account
-POST {{baseUrl}}/api/accounts/{{sourceId}}/deposits
+### Register sender
+# @name sender
+POST {{baseUrl}}/accounts
 Content-Type: application/json
 
-{
-  "amountPaise": 100
-}
+{"username":"alice","email":"alice@example.org","password":"{{password}}"}
 
-### Transfer 30 paise to the destination account
-POST {{baseUrl}}/api/transfers
+### Register recipient
+# @name recipient
+POST {{baseUrl}}/accounts
 Content-Type: application/json
 
-{
-  "fromAccountId": "{{sourceId}}",
-  "toAccountId": "{{destinationId}}",
-  "amountPaise": 30
-}
+{"username":"bob","email":"bob@example.org","password":"{{password}}"}
 
-### Read the source balance
-GET {{baseUrl}}/api/accounts/{{sourceId}}/balance
-
-### Read the destination balance
-GET {{baseUrl}}/api/accounts/{{destinationId}}/balance
-
-### Attempt an overdraft after the successful transfer
-POST {{baseUrl}}/api/transfers
+### Sign in
+# @name login
+POST {{baseUrl}}/login
 Content-Type: application/json
 
-{
-  "fromAccountId": "{{sourceId}}",
-  "toAccountId": "{{destinationId}}",
-  "amountPaise": 71
-}
+{"email":"alice@example.org","password":"{{password}}"}
+
+### Deposit
+POST {{baseUrl}}/accounts/{{sender.response.body.accountId}}/deposits
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{"amountPaise":100}
+
+### Transfer
+POST {{baseUrl}}/transfers
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{"fromAccountId":"{{sender.response.body.accountId}}","toAccountId":"{{recipient.response.body.accountId}}","amountPaise":30}
+
+### Balance
+GET {{baseUrl}}/accounts/{{sender.response.body.accountId}}/balance
+Authorization: Bearer {{login.response.body.token}}

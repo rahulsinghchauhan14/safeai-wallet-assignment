@@ -1,1 +1,5 @@
-// Step 2 maps request and wallet errors to the public HTTP error format.
+export class HttpError extends Error {
+  constructor(readonly status: number, readonly code: string, message: string) {
+    super(message);
+  }
+}

@@ -39,3 +39,7 @@ Content-Type: application/json
 ### Balance
 GET {{baseUrl}}/accounts/{{sender.response.body.accountId}}/balance
 Authorization: Bearer {{login.response.body.token}}
+
+### Search sent transactions
+GET {{baseUrl}}/accounts/{{sender.response.body.accountId}}/transactions?q=sent&page=1
+Authorization: Bearer {{login.response.body.token}}

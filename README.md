@@ -1,24 +1,31 @@
-# Wallet API
+# Wallet
 
-Register with a unique username, unique email, and a password of 8–128 characters. Sign in with email and password to get a one-hour JWT. Amounts are integer paise.
-
-## API
-
-| Method and path | JSON body | Success |
+| App | What it runs | Setup |
 | --- | --- | --- |
-| `GET /api/health` | | `200` with `{"status":"ok"}` |
-| `POST /api/accounts` | `username`, `email`, `password` | `201` with `accountId` and `balancePaise` |
-| `POST /api/login` | `email`, `password` | `200` with `token` |
-| `GET /api/accounts/:id/balance` | | `200` with the account balance |
-| `POST /api/accounts/:id/deposits` | `amountPaise` | `200` with the updated account balance |
-| `POST /api/transfers` | `fromAccountId`, `toAccountId`, `amountPaise` | `200` with both updated account balances |
+| `backend/` | Express API, TypeORM migrations, and the Netlify API function | [Backend README](backend/README.md) |
+| `frontend/` | React and shadcn/ui client | [Frontend README](frontend/README.md) |
 
-Send `Authorization: Bearer <token>` with every balance, deposit, and transfer request. Health, registration, and login are public. Protected requests return `401` if the token is missing, invalid, or expired, and `403` if the token belongs to a different account than the account being read, credited by a deposit, or debited by a transfer.
+Use Node.js 24. Configure `backend/.env` and [generate a JWT secret](backend/README.md#generate-a-jwt-secret), then run the apps in separate terminals from the repository root.
 
-## Run locally
+**Backend**
 
-Use Node.js 24 and MySQL 8.4. Run `npm ci`, copy `.env.example` to `.env`, and set `DATABASE_URL` and a random `JWT_SECRET` of at least 32 bytes. Apply the tables with `npm run db:migrate`. Start the API with `npm start` on port 3000.
+```sh
+cd backend
+npm i
+npm run db:migrate
+npm start
+```
 
-Run `npm test` and `npm run typecheck`. Set `TEST_DATABASE_URL` to a separate MySQL database to exercise registration, login, transfers and rejected overdrafts. See the [request examples](docs/api.http) and [table design](docs/architecture.md).
+**Frontend**
 
-The next improvement would be idempotency keys so clients can safely retry deposits and transfers.
+```sh
+cd frontend
+npm i
+npm run dev
+```
+
+Open `http://localhost:5173`. The local API health check is at `http://localhost:3000/api/health`.
+
+For a combined Netlify deployment, use the repository root as the base directory. The [Netlify configuration](netlify.toml) builds both apps, runs pending migrations, and publishes the frontend with the API on the same origin. See the [backend environment settings](backend/README.md#deploy-on-netlify).
+
+[API request examples](docs/api.http) · [Architecture](docs/architecture.md)
